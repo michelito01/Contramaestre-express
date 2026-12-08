@@ -1,0 +1,983 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fffbf5">
+<meta name="description" content="Contramaestre Express — Envía productos a tu familia en Cuba. Pagas en Uruguay, entregamos en 24 h en Contramaestre y Baire.">
+<title>Contramaestre Express — Envía a tu familia en Cuba</title>
+<style>
+  *,*::before,*::after{ box-sizing:border-box; }
+
+  :root{
+    --surface:#ffffff;
+    --surface-soft:rgba(255,255,255,.86);
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --line:rgba(31,41,55,.08);
+    --brand:#ea580c;
+    --brand-soft:#fff1e8;
+    --wa:#25D366;
+
+    --cat-alim:#f97316;
+    --cat-alim-soft:#fff2e6;
+    --cat-aseo:#0ea5e9;
+    --cat-aseo-soft:#e8f6ff;
+    --cat-salud:#10b981;
+    --cat-salud-soft:#e6faf3;
+
+    --radius:16px;
+    --shadow:0 1px 2px rgba(31,41,55,.06), 0 10px 26px -14px rgba(31,41,55,.35);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+  }
+
+  html{ -webkit-text-size-adjust:100%; }
+
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    color:var(--ink);
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(88px + var(--safe-b));
+    overscroll-behavior-y: contain;
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 620px at 8% -8%, #ffe4c7 0%, transparent 55%),
+      radial-gradient(1000px 560px at 100% 0%, #dff2fe 0%, transparent 55%),
+      radial-gradient(900px 560px at 55% 105%, #fde4f1 0%, transparent 55%),
+      linear-gradient(180deg, #fffbf5 0%, #fff7f0 50%, #f8fbff 100%);
+    background-attachment: fixed;
+  }
+  body.modal-open{ overflow:hidden; }
+
+  button{ font:inherit; color:inherit; cursor:pointer; border:0; background:none; }
+  img{ display:block; max-width:100%; }
+
+  /* ===== BARRA SUPERIOR ===== */
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    padding: calc(10px + var(--safe-t)) 14px 10px;
+    background: rgba(255,251,245,.82);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar__row{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+
+  .logo{
+    display:flex; align-items:center; gap:8px;
+    font-weight:800; font-size:18px; letter-spacing:-.3px;
+    line-height:1.1;
+  }
+  .logo span{ color:var(--brand); }
+  .logo small{
+    font-size:10.5px; font-weight:800; color:var(--brand);
+    margin-left:2px; text-transform:uppercase; letter-spacing:.6px;
+    background:var(--brand-soft); padding:3px 7px; border-radius:8px;
+  }
+
+  .icon-btn{
+    position:relative;
+    width:44px; height:44px;
+    display:grid; place-items:center;
+    border-radius:14px;
+    background:var(--surface);
+    box-shadow:var(--shadow);
+    transition: transform .12s ease;
+  }
+  .icon-btn:active{ transform:scale(.92); }
+
+  .badge{
+    position:absolute; top:-4px; right:-4px;
+    min-width:20px; height:20px; padding:0 5px;
+    display:grid; place-items:center;
+    background:var(--brand); color:#fff;
+    font-size:11px; font-weight:800; line-height:1;
+    border-radius:999px;
+    border:2px solid #fffbf5;
+    transition: transform .18s cubic-bezier(.34,1.56,.64,1);
+  }
+  .badge.bump{ transform:scale(1.35); }
+
+  .search{
+    display:flex; align-items:center; gap:10px;
+    margin-top:10px;
+    height:48px; padding:0 16px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:999px;
+    box-shadow:var(--shadow);
+    transition: border-color .18s;
+  }
+  .search:focus-within{ border-color:var(--brand); }
+  .search svg{ flex:none; color:var(--muted); }
+  .search input{
+    flex:1; min-width:0;
+    border:0; outline:0; background:transparent;
+    font-size:16px;
+    color:inherit;
+  }
+  .search input::placeholder{ color:var(--muted); }
+
+  .chips{
+    display:flex; gap:8px;
+    margin:12px -14px 0;
+    padding:0 14px 2px;
+    overflow-x:auto;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .chips::-webkit-scrollbar{ display:none; }
+
+  .chip{
+    flex:none;
+    height:38px; padding:0 16px;
+    border-radius:999px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    font-size:14px; font-weight:700;
+    color:var(--muted);
+    white-space:nowrap;
+    transition: background .18s, color .18s, border-color .18s, transform .12s;
+  }
+  .chip:active{ transform:scale(.95); }
+  .chip.is-active{ color:#fff; }
+
+  .chip[data-cat="todo"].is-active{ background:var(--ink); border-color:var(--ink); }
+  .chip[data-cat="alimentacion"].is-active{ background:var(--cat-alim); border-color:var(--cat-alim); }
+  .chip[data-cat="aseo"].is-active{ background:var(--cat-aseo); border-color:var(--cat-aseo); }
+  .chip[data-cat="salud"].is-active{ background:var(--cat-salud); border-color:var(--cat-salud); }
+
+  /* ===== FRANJA DE CONFIANZA ===== */
+  .trust{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+    padding:12px 14px 4px; text-align:center;
+  }
+  .trust__item{
+    background:var(--surface-soft);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border:1px solid var(--line);
+    border-radius:14px; padding:10px 6px;
+    font-size:11.5px; line-height:1.3;
+    box-shadow: var(--shadow);
+  }
+  .trust__item b{ font-size:12px; display:block; margin-top:2px; }
+  .trust__item small{ color:var(--muted); font-size:10.5px; }
+
+  /* ===== CONTENIDO ===== */
+  main{ padding: 18px 0 8px; }
+
+  .shelf__head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    padding:0 16px 12px;
+  }
+  .shelf__head h2{ margin:0; font-size:16px; font-weight:800; letter-spacing:-.2px; }
+  .shelf__head small{ color:var(--muted); font-size:13px; }
+
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap:12px;
+    padding:0 14px;
+  }
+  @media (min-width:600px){ .grid{ grid-template-columns: repeat(3, minmax(0,1fr)); } }
+  @media (min-width:900px){ .grid{ grid-template-columns: repeat(4, minmax(0,1fr)); max-width:1100px; margin:0 auto; } }
+
+  .card{
+    display:flex; flex-direction:column;
+    background:var(--surface);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    animation: rise .32s ease both;
+    border:1px solid var(--line);
+  }
+  @keyframes rise{ from{ opacity:0; transform: translateY(10px); } to{ opacity:1; transform:none; } }
+
+  .card__media{
+    position:relative;
+    aspect-ratio: 1 / 1;
+    background: linear-gradient(135deg,#f1f4f8,#e6ebf1);
+  }
+  .card__media img{ width:100%; height:100%; object-fit:cover; }
+
+  .card__tag{
+    position:absolute; top:8px; left:8px;
+    padding:4px 8px;
+    background:var(--brand); color:#fff;
+    font-size:11px; font-weight:800;
+    border-radius:8px;
+    letter-spacing:.2px;
+  }
+
+  .card__cat{
+    position:absolute; top:8px; right:8px;
+    padding:4px 8px;
+    font-size:10px; font-weight:800;
+    border-radius:8px;
+    text-transform:uppercase; letter-spacing:.4px;
+  }
+  .card__cat[data-cat="alimentacion"]{ background:var(--cat-alim-soft); color:var(--cat-alim); }
+  .card__cat[data-cat="aseo"]{ background:var(--cat-aseo-soft); color:var(--cat-aseo); }
+  .card__cat[data-cat="salud"]{ background:var(--cat-salud-soft); color:var(--cat-salud); }
+
+  .card__body{
+    display:flex; flex-direction:column; gap:6px;
+    padding:10px 12px 12px;
+    flex:1;
+  }
+
+  .card__title{
+    margin:0;
+    font-size:13.5px; font-weight:600; line-height:1.35;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+    overflow:hidden;
+    min-height:2.7em;
+  }
+
+  .card__price{ display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; }
+  .card__price strong{ font-size:15.5px; font-weight:800; letter-spacing:-.3px; }
+  .card__price s{ font-size:12px; color:var(--muted); }
+
+  .card__foot{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:auto; padding-top:4px;
+  }
+
+  .rating{ font-size:12px; color:var(--muted); display:flex; align-items:center; gap:3px; }
+  .rating b{ color:var(--ink); font-weight:700; }
+
+  .add{
+    width:38px; height:38px;
+    display:grid; place-items:center;
+    border-radius:12px;
+    background:var(--brand-soft);
+    color:var(--brand);
+    transition: transform .12s ease, background .16s;
+  }
+  .add:active{ transform:scale(.88); background:var(--brand); color:#fff; }
+
+  .empty{
+    grid-column:1 / -1;
+    text-align:center;
+    padding:48px 24px;
+    color:var(--muted);
+  }
+  .empty p{ margin:10px 0 0; font-size:14px; }
+
+  /* ===== TABBAR INFERIOR ===== */
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:30;
+    display:grid; grid-template-columns:repeat(4,1fr);
+    padding: 8px 8px calc(8px + var(--safe-b));
+    background: rgba(255,255,255,.92);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    border-top:1px solid var(--line);
+  }
+
+  .tab{
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:6px 0;
+    font-size:11px; font-weight:600;
+    color:var(--muted);
+    border-radius:12px;
+    transition: color .16s, transform .12s;
+  }
+  .tab:active{ transform:scale(.92); }
+  .tab.is-active{ color:var(--brand); }
+  .tab.is-active svg{ stroke:var(--brand); }
+
+  /* ===== TOAST ===== */
+  .toast{
+    position:fixed;
+    left:50%; bottom:calc(96px + var(--safe-b));
+    transform: translate(-50%, 16px);
+    padding:12px 20px;
+    background:var(--ink); color:#fff;
+    font-size:13.5px; font-weight:600;
+    border-radius:999px;
+    box-shadow:0 12px 30px -10px rgba(0,0,0,.5);
+    opacity:0; pointer-events:none;
+    transition: opacity .22s ease, transform .22s ease;
+    z-index:60;
+    max-width:90vw; text-align:center;
+  }
+  .toast.show{ opacity:1; transform: translate(-50%, 0); }
+
+  /* ===== MODAL DE PEDIDO ===== */
+  .modal{ position:fixed; inset:0; z-index:50; display:none; }
+  .modal.is-open{ display:block; }
+  .modal__backdrop{
+    position:absolute; inset:0;
+    background:rgba(15,23,42,.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .modal__sheet{
+    position:absolute; left:0; right:0; bottom:0;
+    max-height:92vh; display:flex; flex-direction:column;
+    background:var(--surface);
+    border-radius:22px 22px 0 0;
+    animation: slideUp .28s cubic-bezier(.32,.72,0,1);
+  }
+  @keyframes slideUp{ from{ transform:translateY(100%); } to{ transform:none; } }
+  .modal__head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 20px; border-bottom:1px solid var(--line);
+    flex:none;
+  }
+  .modal__head h2{ margin:0; font-size:17px; }
+  .modal__close{
+    width:36px; height:36px; border-radius:50%;
+    background:#f1f4f8; font-size:16px;
+    display:grid; place-items:center;
+  }
+  .modal__close:active{ transform:scale(.9); }
+  .modal__body{
+    overflow-y:auto; padding:16px 20px; flex:1;
+    -webkit-overflow-scrolling:touch;
+  }
+  .modal__foot{
+    padding:14px 20px calc(14px + var(--safe-b));
+    border-top:1px solid var(--line);
+    background:var(--surface); flex:none;
+  }
+
+  .form-title{
+    font-size:13px; font-weight:800; text-transform:uppercase;
+    letter-spacing:.5px; color:var(--muted);
+    margin:18px 0 10px;
+  }
+  .modal__body label{
+    display:block; font-size:13px; font-weight:600;
+    margin-bottom:10px;
+  }
+  .modal__body input,
+  .modal__body select{
+    width:100%; height:46px; margin-top:4px; padding:0 14px;
+    border:1px solid var(--line); border-radius:12px;
+    background:#f8fafc; font-size:16px; color:inherit;
+    font-family:inherit;
+  }
+  .modal__body input:focus,
+  .modal__body select:focus{ border-color:var(--brand); outline:none; background:#fff; }
+
+  .pagos{ display:grid; gap:8px; }
+  .pago{
+    display:flex; align-items:center; gap:10px;
+    padding:12px 14px;
+    border:1px solid var(--line); border-radius:12px;
+    font-size:14px; cursor:pointer;
+    background:#f8fafc;
+  }
+  .pago input{ width:auto; height:auto; margin:0; accent-color:var(--brand); }
+
+  .aviso{
+    font-size:12px; color:#9a3412;
+    background:#fff7ed;
+    padding:10px 12px; border-radius:10px;
+    margin-top:16px;
+    line-height:1.5;
+    border:1px solid #fed7aa;
+  }
+
+  .resumen{
+    background:#f8fafc; border-radius:12px;
+    padding:4px 14px;
+    margin-bottom:8px;
+  }
+  .resumen__item{
+    display:flex; justify-content:space-between; align-items:center;
+    gap:10px; padding:12px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .resumen__item:last-child{ border-bottom:none; }
+  .resumen__info{
+    display:flex; flex-direction:column; gap:6px;
+    flex:1; min-width:0;
+  }
+  .resumen__name{
+    font-size:13px; font-weight:600;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .resumen__qty{
+    display:inline-flex; align-items:center; gap:6px;
+    background:#fff; border:1px solid var(--line);
+    border-radius:8px; padding:2px; width:fit-content;
+  }
+  .resumen__qty button{
+    width:26px; height:26px; border-radius:6px;
+    font-size:15px; font-weight:700;
+    display:grid; place-items:center;
+    color:var(--ink);
+  }
+  .resumen__qty button:active{ background:var(--brand-soft); color:var(--brand); }
+  .resumen__qty span{
+    font-size:13px; font-weight:700;
+    min-width:18px; text-align:center;
+  }
+  .resumen__right{
+    display:flex; flex-direction:column; align-items:flex-end; gap:4px;
+    flex:none;
+  }
+  .resumen__right strong{ font-size:14px; }
+  .resumen__del{
+    width:22px; height:22px; color:var(--muted); font-size:14px;
+    display:grid; place-items:center;
+  }
+
+  .total{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom:10px;
+  }
+  .total span{ font-size:14px; color:var(--muted); font-weight:600; }
+  .total strong{ font-size:20px; letter-spacing:-.4px; }
+
+  .btn-wa{
+    width:100%; height:52px;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    background:var(--wa); color:#fff;
+    font-size:16px; font-weight:800;
+    border-radius:14px;
+    box-shadow:0 8px 20px -8px rgba(37,211,102,.6);
+    transition:transform .12s;
+  }
+  .btn-wa:active{ transform:scale(.97); }
+
+  /* ===== ACCESIBILIDAD ===== */
+  :focus-visible{ outline:2px solid var(--brand); outline-offset:2px; border-radius:12px; }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  /* ===== MODO OSCURO ===== */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --surface:#171b22;
+      --surface-soft:rgba(23,27,34,.86);
+      --ink:#e8eaed;
+      --muted:#9aa4b2;
+      --line:rgba(255,255,255,.08);
+      --brand:#fb8c3a;
+      --brand-soft:#2a1a10;
+      --cat-alim-soft:#3a1c08;
+      --cat-aseo-soft:#07263a;
+      --cat-salud-soft:#062a1f;
+      --shadow:0 1px 2px rgba(0,0,0,.5);
+    }
+    body{
+      background:
+        radial-gradient(1200px 620px at 8% -8%, #2a1a10 0%, transparent 55%),
+        radial-gradient(1000px 560px at 100% 0%, #07263a 0%, transparent 55%),
+        radial-gradient(900px 560px at 55% 105%, #2a0f1e 0%, transparent 55%),
+        linear-gradient(180deg, #0e1116 0%, #0f1319 100%);
+    }
+    .card__media{ background: linear-gradient(135deg,#1c2129,#232a34); }
+    .topbar{ background: rgba(14,17,22,.82); }
+    .tabbar{ background: rgba(23,27,34,.92); }
+    .modal__body input, .modal__body select, .pago, .resumen{ background:#0f1319; }
+    .resumen__qty{ background:#171b22; }
+    .modal__close{ background:#0f1319; }
+    .aviso{ background:#2a1a10; color:#f8c69a; border-color:#3a2416; }
+    .toast{ background:#e8eaed; color:#0e1116; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============ BARRA SUPERIOR ============ -->
+  <header class="topbar">
+    <div class="topbar__row">
+      <div class="logo">🛒 Contramaestre<small>Express</small><span>.</span></div>
+      <button class="icon-btn" id="cartBtn" aria-label="Ver carrito">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>
+        </svg>
+        <span class="badge" id="cartBadge">0</span>
+      </button>
+    </div>
+
+    <form class="search" role="search" onsubmit="return false;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+      </svg>
+      <input type="search" id="buscador" placeholder="Buscar productos, marcas…" aria-label="Buscar productos" autocomplete="off">
+    </form>
+
+    <nav class="chips" id="chips" aria-label="Categorías">
+      <button class="chip is-active" data-cat="todo">Todo</button>
+      <button class="chip" data-cat="alimentacion">🍚 Alimentación</button>
+      <button class="chip" data-cat="aseo">🧼 Aseo</button>
+      <button class="chip" data-cat="salud">💊 Salud</button>
+    </nav>
+  </header>
+
+  <!-- ============ FRANJA DE CONFIANZA ============ -->
+  <section class="trust" aria-label="Beneficios">
+    <div class="trust__item">🚚 <b>Entrega 24 h</b><small>Solo Contramaestre y Baire</small></div>
+    <div class="trust__item">🔒 <b>Pago seguro</b><small>Mercado Pago / RedPagos</small></div>
+    <div class="trust__item">💬 <b>Atención directa</b><small>WhatsApp disponible</small></div>
+  </section>
+
+  <!-- ============ CONTENIDO ============ -->
+  <main>
+    <section aria-labelledby="titulo-listado">
+      <div class="shelf__head">
+        <h2 id="titulo-listado">Recomendados Contramaestre Express</h2>
+        <small id="contador">—</small>
+      </div>
+      <div class="grid" id="grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- ============ TABBAR ============ -->
+  <nav class="tabbar" aria-label="Navegación principal">
+    <button class="tab is-active" aria-current="page">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21V12h6v9"/></svg>
+      Inicio
+    </button>
+    <button class="tab">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      Buscar
+    </button>
+    <button class="tab">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.4 3-5.5A5.5 5.5 0 0 0 12 5 5.5 5.5 0 0 0 2 8.5c0 2.1 1.5 4 3 5.5l7 7z"/></svg>
+      Favoritos
+    </button>
+    <button class="tab">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      Perfil
+    </button>
+  </nav>
+
+  <!-- ============ TOAST ============ -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ============ MODAL DE PEDIDO ============ -->
+  <div class="modal" id="modalPedido" aria-hidden="true">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+
+      <header class="modal__head">
+        <h2 id="modalTitulo">Confirmar pedido</h2>
+        <button class="modal__close" data-close aria-label="Cerrar">✕</button>
+      </header>
+
+      <div class="modal__body">
+        <div id="resumenPedido" class="resumen"></div>
+
+        <h3 class="form-title">📍 Datos del destinatario en Cuba</h3>
+        <label>Nombre completo
+          <input type="text" id="destNombre" placeholder="Ej: María Pérez" required autocomplete="name">
+        </label>
+        <label>Municipio
+          <select id="destMunicipio" required>
+            <option value="">Selecciona…</option>
+            <option>Contramaestre</option>
+            <option>Baire</option>
+          </select>
+        </label>
+        <label>Dirección / reparto
+          <input type="text" id="destDireccion" placeholder="Ej: Reparto Flores, calle 5 #123" required autocomplete="street-address">
+        </label>
+        <label>Teléfono en Cuba
+          <input type="tel" id="destTel" placeholder="+53 5 123 4567" required autocomplete="tel">
+        </label>
+
+        <h3 class="form-title">🇺🇾 Datos de quien paga (Uruguay)</h3>
+        <label>Nombre
+          <input type="text" id="cliNombre" placeholder="Tu nombre" required autocomplete="name">
+        </label>
+        <label>Teléfono / WhatsApp
+          <input type="tel" id="cliTel" placeholder="+598 99 123 456" required autocomplete="tel">
+        </label>
+        <label>Email (para el comprobante)
+          <input type="email" id="cliEmail" placeholder="tu@email.com" required autocomplete="email">
+        </label>
+
+        <h3 class="form-title">💳 Forma de pago</h3>
+        <div class="pagos">
+          <label class="pago"><input type="radio" name="pago" value="Mercado Pago" checked> Mercado Pago</label>
+          <label class="pago"><input type="radio" name="pago" value="RedPagos"> RedPagos</label>
+          <label class="pago"><input type="radio" name="pago" value="Abitab"> Abitab</label>
+          <label class="pago"><input type="radio" name="pago" value="Transferencia bancaria"> Transferencia BROU / Itaú</label>
+          <label class="pago"><input type="radio" name="pago" value="Tarjeta internacional"> Tarjeta internacional</label>
+        </div>
+
+        <p class="aviso">
+          🚚 Entrega en <b>24 horas</b> únicamente en los municipios de <b>Contramaestre y Baire</b>. Al confirmar, se abre WhatsApp con tu pedido ya armado.
+        </p>
+      </div>
+
+      <footer class="modal__foot">
+        <div class="total"><span>Total</span><strong id="modalTotal">$ 0</strong></div>
+        <button class="btn-wa" id="btnWhatsApp">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9s-.5-.1-.7.2-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.6-2.1c-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.5L9 6.6c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3 2.1 3.2 5 4.5c.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4s-.2-.2-.5-.3z"/>
+            <path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+          Enviar pedido por WhatsApp
+        </button>
+      </footer>
+    </div>
+  </div>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN
+   ========================================================= */
+const WA_NUMERO = '5352997409'; // WhatsApp Cuba (+53 52997409)
+
+/* =========================================================
+   CATÁLOGO — Solo Alimentación, Aseo y Salud
+   Las fotos se buscan en la carpeta "img/".
+   Si el archivo no existe, se usa una imagen de respaldo.
+   ========================================================= */
+const PRODUCTOS = [
+  // --- ALIMENTACIÓN ---
+  { id:1,  nombre:'Arroz 5 kg',                          precio:380,  antes:450,  cat:'alimentacion', rating:4.8, tag:'Combo',      img:'img/arroz.jpg',        seed:'arroz' },
+  { id:2,  nombre:'Aceite de girasol 1 L',               precio:220,  antes:260,  cat:'alimentacion', rating:4.7, tag:null,         img:'img/aceite.jpg',       seed:'aceite' },
+  { id:3,  nombre:'Azúcar 2 kg',                         precio:190,  antes:null, cat:'alimentacion', rating:4.6, tag:null,         img:'img/azucar.jpg',       seed:'azucar' },
+  { id:4,  nombre:'Café molido 500 g',                   precio:350,  antes:null, cat:'alimentacion', rating:4.9, tag:'Top',        img:'img/cafe.jpg',         seed:'cafe' },
+  { id:5,  nombre:'Leche en polvo 1 kg',                 precio:520,  antes:600,  cat:'alimentacion', rating:4.8, tag:null,         img:'img/leche.jpg',        seed:'leche' },
+  { id:6,  nombre:'Atún en lata x3',                     precio:280,  antes:null, cat:'alimentacion', rating:4.5, tag:null,         img:'img/atun.jpg',         seed:'atun' },
+  { id:7,  nombre:'Pasta larga 1 kg',                    precio:150,  antes:null, cat:'alimentacion', rating:4.6, tag:null,         img:'img/pasta.jpg',        seed:'pasta' },
+  { id:8,  nombre:'Combo alimentación familiar (10 productos)', precio:2900, antes:3400, cat:'alimentacion', rating:5.0, tag:'⭐ Popular', img:'img/comboalim.jpg', seed:'comboalim' },
+
+  // --- ASEO ---
+  { id:9,  nombre:'Jabón de baño x3',                    precio:180,  antes:null, cat:'aseo', rating:4.6, tag:null,         img:'img/jabon.jpg',      seed:'jabon' },
+  { id:10, nombre:'Pasta dental x2',                     precio:220,  antes:null, cat:'aseo', rating:4.7, tag:null,         img:'img/pastadental.jpg', seed:'pastadental' },
+  { id:11, nombre:'Papel higiénico x4 rollos',           precio:260,  antes:300,  cat:'aseo', rating:4.5, tag:null,         img:'img/papel.jpg',      seed:'papel' },
+  { id:12, nombre:'Detergente en polvo 1 kg',            precio:300,  antes:null, cat:'aseo', rating:4.6, tag:null,         img:'img/detergente.jpg', seed:'detergente' },
+  { id:13, nombre:'Pañales talla M x30',                 precio:780,  antes:900,  cat:'aseo', rating:4.9, tag:null,         img:'img/panales.jpg',    seed:'panales' },
+  { id:14, nombre:'Combo aseo personal (6 productos)',   precio:1200, antes:null, cat:'aseo', rating:4.8, tag:'⭐ Popular', img:'img/comboaseo.jpg',  seed:'comboaseo' },
+
+  // --- SALUD ---
+  { id:15, nombre:'Paracetamol 500 mg (caja x20)',       precio:180,  antes:null, cat:'salud', rating:4.7, tag:null, img:'img/paracetamol.jpg', seed:'paracetamol' },
+  { id:16, nombre:'Ibuprofeno 400 mg (caja x20)',        precio:220,  antes:null, cat:'salud', rating:4.6, tag:null, img:'img/ibuprofeno.jpg',  seed:'ibuprofeno' },
+  { id:17, nombre:'Suero oral x6 sobres',                precio:240,  antes:null, cat:'salud', rating:4.8, tag:null, img:'img/suero.jpg',       seed:'suero' },
+  { id:18, nombre:'Alcohol 70° 500 ml',                  precio:160,  antes:null, cat:'salud', rating:4.5, tag:null, img:'img/alcohol.jpg',     seed:'alcohol' },
+  { id:19, nombre:'Combo botiquín básico',               precio:950,  antes:1150, cat:'salud', rating:4.9, tag:null, img:'img/botiquin.jpg',    seed:'botiquin' }
+];
+
+/* =========================================================
+   UTILIDADES
+   ========================================================= */
+const fmtUYU = new Intl.NumberFormat('es-UY', {
+  style:'currency', currency:'UYU', maximumFractionDigits:0
+});
+const dinero = n => fmtUYU.format(n);
+
+const normalizar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+
+const $grid     = document.getElementById('grid');
+const $contador = document.getElementById('contador');
+const $buscador = document.getElementById('buscador');
+const $chips    = document.getElementById('chips');
+const $badge    = document.getElementById('cartBadge');
+const $toast    = document.getElementById('toast');
+
+const etiquetaCat = {
+  alimentacion: 'Alimentación',
+  aseo: 'Aseo',
+  salud: 'Salud'
+};
+
+let categoriaActiva = 'todo';
+let termino = '';
+let carrito = [];
+
+/* =========================================================
+   RENDERIZADO DE PRODUCTOS
+   ========================================================= */
+function crearTarjeta(p){
+  const art = document.createElement('article');
+  art.className = 'card';
+
+  const descuento = p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0;
+  const etiqueta  = p.tag || (descuento ? `-${descuento}%` : '');
+  const fallback  = `https://picsum.photos/seed/${p.seed}/500/500`;
+
+  art.innerHTML = `
+    <div class="card__media">
+      <img src="${p.img}" alt="${p.nombre}" loading="lazy" decoding="async" width="500" height="500"
+           onerror="this.onerror=null;this.src='${fallback}'">
+      ${etiqueta ? `<span class="card__tag">${etiqueta}</span>` : ''}
+      <span class="card__cat" data-cat="${p.cat}">${etiquetaCat[p.cat]}</span>
+    </div>
+    <div class="card__body">
+      <h3 class="card__title">${p.nombre}</h3>
+      <div class="card__price">
+        <strong>${dinero(p.precio)}</strong>
+        ${p.antes ? `<s>${dinero(p.antes)}</s>` : ''}
+      </div>
+      <div class="card__foot">
+        <span class="rating">★ <b>${p.rating}</b></span>
+        <button class="add" type="button" aria-label="Agregar ${p.nombre} al carrito">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  `;
+
+  art.querySelector('.add').addEventListener('click', () => agregarAlCarrito(p));
+  return art;
+}
+
+function render(){
+  const t = normalizar(termino.trim());
+
+  const lista = PRODUCTOS.filter(p => {
+    const okCat = categoriaActiva === 'todo' || p.cat === categoriaActiva;
+    const okTxt = !t || normalizar(p.nombre).includes(t);
+    return okCat && okTxt;
+  });
+
+  $grid.replaceChildren();
+
+  if (!lista.length){
+    $grid.innerHTML = `
+      <div class="empty">
+        <div style="font-size:38px">🔍</div>
+        <p>No encontramos productos con esos filtros.<br>Prueba con otra palabra.</p>
+      </div>`;
+  } else {
+    const frag = document.createDocumentFragment();
+    lista.forEach((p, i) => {
+      const card = crearTarjeta(p);
+      card.style.animationDelay = `${Math.min(i * 40, 300)}ms`;
+      frag.appendChild(card);
+    });
+    $grid.appendChild(frag);
+  }
+
+  $contador.textContent = `${lista.length} producto${lista.length === 1 ? '' : 's'}`;
+}
+
+/* =========================================================
+   CARRITO
+   ========================================================= */
+function agregarAlCarrito(producto){
+  const existente = carrito.find(i => i.id === producto.id);
+  if (existente){
+    existente.cantidad++;
+  } else {
+    carrito.push({ ...producto, cantidad: 1 });
+  }
+  actualizarBadge();
+  if (navigator.vibrate) navigator.vibrate(12);
+  mostrarToast(`✓ ${producto.nombre.slice(0,24)}${producto.nombre.length>24?'…':''} agregado`);
+}
+
+function actualizarBadge(){
+  const total = carrito.reduce((s,i) => s + i.cantidad, 0);
+  $badge.textContent = total;
+  $badge.classList.add('bump');
+  setTimeout(() => $badge.classList.remove('bump'), 200);
+}
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+let toastTimer;
+function mostrarToast(msg){
+  $toast.textContent = msg;
+  $toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $toast.classList.remove('show'), 1900);
+}
+
+/* =========================================================
+   MODAL DE PEDIDO
+   ========================================================= */
+const $modal   = document.getElementById('modalPedido');
+const $resumen = document.getElementById('resumenPedido');
+const $total   = document.getElementById('modalTotal');
+
+function renderResumen(){
+  const suma = carrito.reduce((s,i) => s + i.precio * i.cantidad, 0);
+
+  $resumen.innerHTML = carrito.map(i => `
+    <div class="resumen__item">
+      <div class="resumen__info">
+        <span class="resumen__name">${i.nombre}</span>
+        <span class="resumen__qty">
+          <button data-action="menos" data-id="${i.id}" aria-label="Quitar uno">−</button>
+          <span>${i.cantidad}</span>
+          <button data-action="mas" data-id="${i.id}" aria-label="Agregar uno">+</button>
+        </span>
+      </div>
+      <div class="resumen__right">
+        <strong>${dinero(i.precio * i.cantidad)}</strong>
+        <button data-action="eliminar" data-id="${i.id}" class="resumen__del" aria-label="Eliminar">✕</button>
+      </div>
+    </div>
+  `).join('');
+
+  $total.textContent = dinero(suma);
+}
+
+function abrirModal(){
+  if (!carrito.length){
+    mostrarToast('Tu carrito está vacío');
+    return;
+  }
+  renderResumen();
+  $modal.classList.add('is-open');
+  $modal.setAttribute('aria-hidden','false');
+  document.body.classList.add('modal-open');
+}
+
+function cerrarModal(){
+  $modal.classList.remove('is-open');
+  $modal.setAttribute('aria-hidden','true');
+  document.body.classList.remove('modal-open');
+}
+
+$resumen.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+
+  const id     = +btn.dataset.id;
+  const action = btn.dataset.action;
+  const item   = carrito.find(i => i.id === id);
+  if (!item) return;
+
+  if (action === 'mas'){
+    item.cantidad++;
+  } else if (action === 'menos'){
+    item.cantidad--;
+    if (item.cantidad <= 0) carrito = carrito.filter(i => i.id !== id);
+  } else if (action === 'eliminar'){
+    carrito = carrito.filter(i => i.id !== id);
+  }
+
+  actualizarBadge();
+
+  if (carrito.length === 0){
+    cerrarModal();
+    mostrarToast('Carrito vacío');
+    return;
+  }
+  renderResumen();
+});
+
+$modal.addEventListener('click', e => {
+  if (e.target.closest('[data-close]')) cerrarModal();
+});
+
+document.getElementById('cartBtn').addEventListener('click', abrirModal);
+
+/* =========================================================
+   ENVÍO POR WHATSAPP
+   ========================================================= */
+document.getElementById('btnWhatsApp').addEventListener('click', () => {
+  const campos = ['destNombre','destMunicipio','destDireccion','destTel','cliNombre','cliTel','cliEmail'];
+  const v = {};
+
+  for (const id of campos){
+    const el = document.getElementById(id);
+    const val = el.value.trim();
+    if (!val){
+      el.focus();
+      mostrarToast('Completa todos los campos');
+      return;
+    }
+    v[id] = val;
+  }
+
+  const email = v.cliEmail;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    document.getElementById('cliEmail').focus();
+    mostrarToast('Revisa el email');
+    return;
+  }
+
+  const pago = document.querySelector('input[name="pago"]:checked').value;
+  const suma = carrito.reduce((s,i) => s + i.precio * i.cantidad, 0);
+
+  const lineas = carrito.map(i =>
+    `• ${i.cantidad}× ${i.nombre} — ${dinero(i.precio * i.cantidad)}`
+  ).join('\n');
+
+  const mensaje =
+`🛒 *NUEVO PEDIDO — Contramaestre Express*
+
+*Productos:*
+${lineas}
+
+*Total:* ${dinero(suma)}
+*Pago:* ${pago}
+
+📍 *Destinatario (Cuba)*
+• Nombre: ${v.destNombre}
+• Municipio: ${v.destMunicipio}
+• Dirección: ${v.destDireccion}
+• Teléfono: ${v.destTel}
+
+🇺🇾 *Cliente (Uruguay)*
+• Nombre: ${v.cliNombre}
+• Teléfono: ${v.cliTel}
+• Email: ${v.cliEmail}
+
+🚚 Entrega en 24 h (Contramaestre y Baire)`;
+
+  const url = `https://wa.me/${WA_NUMERO}?text=${encodeURIComponent(mensaje)}`;
+  window.open(url, '_blank');
+
+  carrito = [];
+  actualizarBadge();
+  cerrarModal();
+  mostrarToast('Pedido enviado a WhatsApp');
+});
+
+/* =========================================================
+   EVENTOS DE UI
+   ========================================================= */
+let debounceId;
+$buscador.addEventListener('input', e => {
+  termino = e.target.value;
+  clearTimeout(debounceId);
+  debounceId = setTimeout(render, 130);
+});
+
+$chips.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+
+  $chips.querySelectorAll('.chip').forEach(c => c.classList.remove('is-active'));
+  chip.classList.add('is-active');
+  categoriaActiva = chip.dataset.cat;
+
+  chip.scrollIntoView({ behavior:'smooth', block:'nearest', inline:'center' });
+  render();
+});
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.remove('is-active');
+      t.removeAttribute('aria-current');
+    });
+    tab.classList.add('is-active');
+    tab.setAttribute('aria-current', 'page');
+  });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $modal.classList.contains('is-open')) cerrarModal();
+});
+
+/* =========================================================
+   ARRANQUE
+   ========================================================= */
+render();
+</script>
+</body>
+</html>
