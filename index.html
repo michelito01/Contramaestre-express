@@ -633,7 +633,7 @@
 const WA_NUMERO = '5352997409'; // WhatsApp Cuba (+53 52997409)
 
 /* =========================================================
-   CATÁLOGO — Solo Alimentación, Aseo y Salud
+   CATÁLOGO — Solo Alimentación, Aseo y Combos
    Las fotos se buscan en la carpeta "img/".
    Si el archivo no existe, se usa una imagen de respaldo.
    ========================================================= */
@@ -641,22 +641,22 @@ const PRODUCTOS = [
   // --- ALIMENTACIÓN ---
   { id:1,  nombre:'Arroz',                               precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'Combo',      img:'img/arroz.jpg',        seed:'arroz' },
   { id:2,  nombre:'Aceite',                              precio:160,  antes:190,  cat:'alimentacion', rating:4.7, tag:null,         img:'img/aceite.jpg',       seed:'aceite' },
-  { id:3,  nombre:'Azúcar',                              precio:175,  antes:185, cat:'alimentacion', rating:4.6, tag:null,          img:'img/azucar.jpg',        seed:'azucar' },
-  { id:4,  nombre:'leche',                               precio:350,  antes:null, cat:'alimentacion', rating:4.9, tag:'Top',        img:'img/leche.jpg',        seed:'leche' },
-  { id:5,  nombre:'cerdo',                               precio:900,  antes:1100,  cat:'alimentacion', rating:4.8, tag:null,        img:'img/cerdo.jpg',       seed:'cerdo' },
-  { id:6,  nombre:'Cerveza',                             precio:1290,  antes:null, cat:'alimentacion', rating:4.5, tag:null,        img:'img/cerveza.jpg',     seed:'cerveza' },
-  { id:7,  nombre:'Malta',                               precio:1290,  antes:null, cat:'alimentacion', rating:4.6, tag:null,        img:'img/malta.jpg',       seed:'malta' },
-  { id:8,  nombre:'Combo',                               precio:1500, antes:2100, cat:'alimentacion', rating:5.0, tag:'⭐ Popular', img:'img/combo.jpg',        seed:'combo' },
-  { id:9,  nombre:'refresco',                            precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'Combo',       img:'img/refresco.jpg',      seed:'refresco' },
-  { id:10,  nombre:'huevos',                             precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',        img:'img/huevos.jpg',        seed:'huevos' },
-  { id:11,  nombre:'galletas',                           precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',        img:'img/galletas.jpg',       seed:'galletas' },
-  { id:12,  nombre:'combo-comida',                       precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'Combo',       img:'img/combo-comida.jpg',    seed:'combo-comida' },
-  { id:13,  nombre:'combo-confituras',                   precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'Combo',       img:'img/combo-confituras.jpg',   seed:'combo-confituras' },
-  { id:14,  nombre:'pollo',                              precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',        img:'img/pollo.jpg',          seed:'pollo' },
-  { id:15,  nombre:'jamon',                              precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',       img:'img/jamon.jpg',   seed:'jamon' },
-  { id:16,  nombre:'mayonesa-pasta-bocaditos',           precio:280,  antes:350,  cat:'alimentacion', rating:4.9, tag:'null',       img:'img/mayonesa-pasta-bocaditos.jpg',   seed:'mayonesa-pasta-bocaditos' },
-  { id:17,  nombre:'jugos',                              precio:280,  antes:350,  cat:'alimentacion', rating:4.9, tag:'null',       img:'img/jugos.jpg',   seed:'jugos' },
-  { id:18,  nombre:'panetela',                           precio:280,  antes:350,  cat:'alimentacion', rating:4.9, tag:'null',       img:'img/panetela.jpg',   seed:'panetela' },
+  { id:3,  nombre:'Azúcar',                              precio:175,  antes:185, cat:'alimentacion', rating:4.6, tag:null,           img:'img/azucar.jpg',        seed:'azucar' },
+  { id:4,  nombre:'Leche',                               precio:350,  antes:null, cat:'alimentacion', rating:4.9, tag:'Top',         img:'img/leche.jpg',        seed:'leche' },
+  { id:5,  nombre:'Cerdo',                               precio:900,  antes:1100,  cat:'alimentacion', rating:4.8, tag:null,         img:'img/cerdo.jpg',       seed:'cerdo' },
+  { id:6,  nombre:'Cerveza',                             precio:1290,  antes:null, cat:'alimentacion', rating:4.5, tag:null,         img:'img/cerveza.jpg',     seed:'cerveza' },
+  { id:7,  nombre:'Malta',                               precio:1290,  antes:null, cat:'alimentacion', rating:4.6, tag:null,         img:'img/malta.jpg',       seed:'malta' },
+  { id:8,  nombre:'Galleticas-dulces',                   precio:1500, antes:2100, cat:'alimentacion', rating:5.0, tag:'⭐ Popular', img:'img/Galleticas-dulces.jpg',        seed:'Galleticas-dulces' },
+  { id:9,  nombre:'Refresco',                            precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',        img:'img/refresco.jpg',      seed:'refresco' },
+  { id:10,  nombre:'Huevos',                             precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',        img:'img/huevos.jpg',        seed:'huevos' },
+  { id:11,  nombre:'Galletas',                           precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',        img:'img/galletas.jpg',       seed:'galletas' },
+  { id:12,  nombre:'Leche-condensada',                   precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'Combo',       img:'img/leche-condensada.jpg',    seed:'leche-consensada' },
+  { id:13,  nombre:'Caramelos-CHupa-CHupas',             precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'Combo',       img:'img/Caramelos-CHupa-CHupas.jpg',   seed:'Caramelos-CHupa-CHupas' },
+  { id:14,  nombre:'Pollo',                              precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',        img:'img/pollo.jpg',          seed:'pollo' },
+  { id:15,  nombre:'Jamon',                              precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',        img:'img/jamon.jpg',   seed:'jamon' },
+  { id:16,  nombre:'Mayonesa-pasta-bocaditos',           precio:280,  antes:350,  cat:'alimentacion', rating:4.9, tag:'null',        img:'img/mayonesa-pasta-bocaditos.jpg',   seed:'mayonesa-pasta-bocaditos' },
+  { id:17,  nombre:'Jugos',                              precio:280,  antes:350,  cat:'alimentacion', rating:4.9, tag:'null',        img:'img/jugos.jpg',   seed:'jugos' },
+  { id:18,  nombre:'Panetela',                           precio:280,  antes:350,  cat:'alimentacion', rating:4.9, tag:'null',        img:'img/panetela.jpg',   seed:'panetela' },
 
   // --- ASEO ---
   { id:19,  nombre:'Jabón de baño x3',                   precio:180,  antes:null, cat:'aseo', rating:4.6, tag:null,         img:'img/jabon.jpg',      seed:'jabon' },
@@ -666,10 +666,10 @@ const PRODUCTOS = [
   { id:23, nombre:'Pañales talla M x30',                 precio:780,  antes:900,  cat:'aseo', rating:4.9, tag:null,         img:'img/panales.jpg',    seed:'panales' },
   { id:24, nombre:'combo-aseo',                          precio:1200, antes:null, cat:'aseo', rating:4.8, tag:'⭐ Popular', img:'img/combo-aseo.jpg',  seed:'combo-aseo' },
 
-  // --- SALUD ---
-  { id:25, nombre:'Paracetamol 500 mg (caja x20)',       precio:180,  antes:null, cat:'salud', rating:4.7, tag:null, img:'img/paracetamol.jpg', seed:'paracetamol' },
-  { id:26, nombre:'Ibuprofeno 400 mg (caja x20)',        precio:220,  antes:null, cat:'salud', rating:4.6, tag:null, img:'img/ibuprofeno.jpg',  seed:'ibuprofeno' },
-  { id:27, nombre:'Suero oral x6 sobres',                precio:240,  antes:null, cat:'salud', rating:4.8, tag:null, img:'img/suero.jpg',       seed:'suero' },
+  // --- COMBOS ---
+  { id:25, nombre:'Combo',                               precio:1500, antes:2100, cat:'alimentacion', rating:5.0, tag:'⭐ Popular', img:'img/combo.jpg',        seed:'combo' },
+  { id:26, nombre:nombre:'Combo-comida',                 precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'Combo',       img:'img/combo-comida.jpg',    seed:'combo-comida' },
+  { id:27, nombre:'Combo-confituras',                    precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'Combo',       img:'img/combo-confituras.jpg',   seed:'combo-confituras' },
   { id:28, nombre:'Alcohol 70° 500 ml',                  precio:160,  antes:null, cat:'salud', rating:4.5, tag:null, img:'img/alcohol.jpg',     seed:'alcohol' },
   { id:29, nombre:'Combo botiquín básico',               precio:950,  antes:1150, cat:'salud', rating:4.9, tag:null, img:'img/botiquin.jpg',    seed:'botiquin' }
 ];
