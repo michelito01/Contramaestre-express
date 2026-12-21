@@ -629,165 +629,236 @@
 
 <script>
 /* =========================================================
-   CONFIGURACIÓN
+   CONFIGURACIÓN — cambia por la URL real de tu Worker
    ========================================================= */
-const WA_NUMERO = '5352997409'; // WhatsApp Cuba (+53 52997409)
+const API_BASE = 'https://contramaestre-api.TU-USUARIO.workers.dev';
+const WA_NUMERO = ['5352','9974','09'].join('');
+
+/* Seguridad básica de entorno */
+if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+  location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+}
+if (window.top !== window.self) {
+  try { window.top.location = window.self.location; } catch (e) {}
+}
 
 /* =========================================================
-   CATÁLOGO — Solo Alimentación, Aseo y Combos
-   Las fotos se buscan en la carpeta "img/".
-   Si el archivo no existe, se usa una imagen de respaldo.
+   CATÁLOGO DE RESPALDO (si la API no responde)
    ========================================================= */
-const PRODUCTOS = [
-  // --- ALIMENTACIÓN ---
-  { id:1,  nombre:'Arroz 10lb',                               precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:null,          img:'img/arroz.jpg',         seed:'arroz' },
-  { id:2,  nombre:'Aceite X3LT',                              precio:160,  antes:190,  cat:'alimentacion', rating:4.7, tag:null,          img:'img/aceite.jpg',        seed:'aceite' },
-  { id:3,  nombre:'Azúcar 5lb',                               precio:175,  antes:185, cat:'alimentacion', rating:4.6,  tag:null,          img:'img/azucar.jpg',        seed:'azucar' },
-  { id:4,  nombre:'Leche x3packs',                            precio:350,  antes:null, cat:'alimentacion', rating:4.9, tag:'Top',         img:'img/leche.jpg',         seed:'leche' },
-  { id:5,  nombre:'Cerdo 10lb',                               precio:900,  antes:1100,  cat:'alimentacion', rating:4.8, tag:null,         img:'img/cerdo.jpg',         seed:'cerdo' },
-  { id:6,  nombre:'Cerveza 1caja',                            precio:1290,  antes:null, cat:'alimentacion', rating:4.5, tag:null,         img:'img/cerveza.jpg',       seed:'cerveza' },
-  { id:7,  nombre:'Malta 1caja',                              precio:1290,  antes:null, cat:'alimentacion', rating:4.6, tag:null,         img:'img/malta.jpg',         seed:'malta' },
-  { id:8,  nombre:'Galleticas-dulces',                        precio:1500, antes:2100, cat:'alimentacion', rating:5.0, tag:'⭐ Popular', img:'img/Galleticas-dulces.jpg',        seed:'Galleticas-dulces' },
-  { id:9,  nombre:'Refresco',                                 precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',        img:'img/refresco.jpg',       seed:'refresco' },
-  { id:10,  nombre:'Huevos 30unidades',                       precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',        img:'img/huevos.jpg',         seed:'huevos' },
-  { id:11,  nombre:'Galletas',                                precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',        img:'img/galletas.jpg',       seed:'galletas' },
-  { id:12,  nombre:'Cerveza-Parranda-packs6',                 precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'Combo',       img:'img/cerveza-parranda-packs6.jpg',    seed:'cerveza-parranda-packs6' },
-  { id:13,  nombre:'Caramelos-CHupa-CHupas',                  precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'Combo',       img:'img/caramelos-chupa-chuupas.jpg',   seed:'caramelos-chupa-chupas' },
-  { id:14,  nombre:'Pollo 10lb',                              precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',        img:'img/pollo.jpg',          seed:'pollo' },
-  { id:15,  nombre:'Jamon 6lb',                               precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'null',        img:'img/jamon.jpg',     seed:'jamon' },
-  { id:16,  nombre:'Mayonesa-pasta-bocaditos',                precio:280,  antes:350,  cat:'alimentacion', rating:4.9, tag:'null',        img:'img/mayonesa-pasta-bocaditos.jpg',   seed:'mayonesa-pasta-bocaditos' },
-  { id:17,  nombre:'Jugos 12unidades',                        precio:280,  antes:350,  cat:'alimentacion', rating:4.9, tag:'null',        img:'img/jugos.jpg',      seed:'jugos' },
-  { id:18,  nombre:'Panetela',                                precio:280,  antes:350,  cat:'alimentacion', rating:4.9, tag:'null',        img:'img/panetela.jpg',   seed:'panetela' },
-
-  // --- ASEO ---
-  { id:19, nombre:'Jabón-baño-x5',                       precio:180,  antes:null, cat:'aseo', rating:4.6, tag:null,         img:'img/jabon.jpg',      seed:'jabon' },
-  { id:20, nombre:'Pasta-dental-x3',                     precio:220,  antes:null, cat:'aseo', rating:4.7, tag:null,         img:'img/pasta-dental.jpg', seed:'pasta-dental' },
-  { id:21, nombre:'Papel higiénico x4 rollos',           precio:260,  antes:300,  cat:'aseo', rating:4.5, tag:null,         img:'img/papel.jpg',      seed:'papel' },
-  { id:22, nombre:'Detergente-1kg-x5',                   precio:300,  antes:null, cat:'aseo', rating:4.6, tag:null,         img:'img/detergente.jpg', seed:'detergente' },
-  { id:23, nombre:'Colonias-x2',                         precio:780,  antes:900,  cat:'aseo', rating:4.9, tag:null,         img:'img/colonias.jpg',    seed:'colonias' },
-  { id:24, nombre:'combo-aseo',                          precio:1200, antes:null, cat:'aseo', rating:4.8, tag:'⭐ Popular', img:'img/combo-aseo.jpg',  seed:'combo-aseo' },
-
-  // --- COMBOS ---
-  { id:25, nombre:'Combo',                               precio:1500, antes:2100, cat:'alimentacion', rating:5.0, tag:'⭐ Popular',  img:'img/combo.jpg',              seed:'combo' },
-  { id:26, nombre:'Combo-comida',                        precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'Combo',       img:'img/combo-comida.jpg',       seed:'combo-comida' },
-  { id:27, nombre:'Combo-confituras',                    precio:280,  antes:350,  cat:'alimentacion', rating:4.8, tag:'Combo',       img:'img/combo-confituras.jpg',   seed:'combo-confituras' },
-  { id:28, nombre:'Combo-comida#2',                      precio:160,  antes:null, cat:'alimentacion', rating:4.9, tag:null,                 img:'img/combo-comida#2.jpg',     seed:'Combo-comida#2' },
-  { id:29, nombre:'Super-Combo',                         precio:950,  antes:1150, cat:'alimentacion', rating:4.9, tag:null,                 img:'img/super-combo.jpg',        seed:'Super-Combo' }
+const PRODUCTOS_RESPALDO = [
+  { id:1,  nombre:'Arroz 10lb', precio:280, antes:350, cat:'alimentacion', rating:4.8, tag:null, img:'img/arroz.jpg', seed:'arroz' },
+  { id:2,  nombre:'Aceite X3LT', precio:160, antes:190, cat:'alimentacion', rating:4.7, tag:null, img:'img/aceite.jpg', seed:'aceite' },
+  { id:3,  nombre:'Azúcar 5lb', precio:175, antes:185, cat:'alimentacion', rating:4.6, tag:null, img:'img/azucar.jpg', seed:'azucar' },
+  { id:4,  nombre:'Leche x3packs', precio:350, antes:null, cat:'alimentacion', rating:4.9, tag:'Top', img:'img/leche.jpg', seed:'leche' },
+  { id:5,  nombre:'Cerdo 10lb', precio:900, antes:1100, cat:'alimentacion', rating:4.8, tag:null, img:'img/cerdo.jpg', seed:'cerdo' },
+  { id:6,  nombre:'Cerveza 1caja', precio:1290, antes:null, cat:'alimentacion', rating:4.5, tag:null, img:'img/cerveza.jpg', seed:'cerveza' },
+  { id:7,  nombre:'Malta 1caja', precio:1290, antes:null, cat:'alimentacion', rating:4.6, tag:null, img:'img/malta.jpg', seed:'malta' },
+  { id:8,  nombre:'Galleticas-dulces', precio:1500, antes:2100, cat:'alimentacion', rating:5.0, tag:'⭐ Popular', img:'img/Galleticas-dulces.jpg', seed:'Galleticas-dulces' },
+  { id:9,  nombre:'Refresco', precio:280, antes:350, cat:'alimentacion', rating:4.8, tag:null, img:'img/refresco.jpg', seed:'refresco' },
+  { id:10, nombre:'Huevos 30unidades', precio:280, antes:350, cat:'alimentacion', rating:4.8, tag:null, img:'img/huevos.jpg', seed:'huevos' },
+  { id:11, nombre:'Galletas', precio:280, antes:350, cat:'alimentacion', rating:4.8, tag:null, img:'img/galletas.jpg', seed:'galletas' },
+  { id:12, nombre:'Cerveza-Parranda-packs6', precio:280, antes:350, cat:'alimentacion', rating:4.8, tag:'Combo', img:'img/cerveza-parranda-packs6.jpg', seed:'cerveza-parranda-packs6' },
+  { id:13, nombre:'Caramelos-CHupa-CHupas', precio:280, antes:350, cat:'alimentacion', rating:4.8, tag:'Combo', img:'img/caramelos-chupa-chuupas.jpg', seed:'caramelos-chupa-chupas' },
+  { id:14, nombre:'Pollo 10lb', precio:280, antes:350, cat:'alimentacion', rating:4.8, tag:null, img:'img/pollo.jpg', seed:'pollo' },
+  { id:15, nombre:'Jamon 6lb', precio:280, antes:350, cat:'alimentacion', rating:4.8, tag:null, img:'img/jamon.jpg', seed:'jamon' },
+  { id:16, nombre:'Mayonesa-pasta-bocaditos', precio:280, antes:350, cat:'alimentacion', rating:4.9, tag:null, img:'img/mayonesa-pasta-bocaditos.jpg', seed:'mayonesa-pasta-bocaditos' },
+  { id:17, nombre:'Jugos 12unidades', precio:280, antes:350, cat:'alimentacion', rating:4.9, tag:null, img:'img/jugos.jpg', seed:'jugos' },
+  { id:18, nombre:'Panetela', precio:280, antes:350, cat:'alimentacion', rating:4.9, tag:null, img:'img/panetela.jpg', seed:'panetela' },
+  { id:19, nombre:'Jabón-baño-x5', precio:180, antes:null, cat:'aseo', rating:4.6, tag:null, img:'img/jabon.jpg', seed:'jabon' },
+  { id:20, nombre:'Pasta-dental-x3', precio:220, antes:null, cat:'aseo', rating:4.7, tag:null, img:'img/pasta-dental.jpg', seed:'pasta-dental' },
+  { id:21, nombre:'Papel higiénico x4 rollos', precio:260, antes:300, cat:'aseo', rating:4.5, tag:null, img:'img/papel.jpg', seed:'papel' },
+  { id:22, nombre:'Detergente-1kg-x5', precio:300, antes:null, cat:'aseo', rating:4.6, tag:null, img:'img/detergente.jpg', seed:'detergente' },
+  { id:23, nombre:'Colonias-x2', precio:780, antes:900, cat:'aseo', rating:4.9, tag:null, img:'img/colonias.jpg', seed:'colonias' },
+  { id:24, nombre:'combo-aseo', precio:1200, antes:null, cat:'aseo', rating:4.8, tag:'⭐ Popular', img:'img/combo-aseo.jpg', seed:'combo-aseo' },
+  { id:25, nombre:'Combo', precio:1500, antes:2100, cat:'alimentacion', rating:5.0, tag:'⭐ Popular', img:'img/combo.jpg', seed:'combo' },
+  { id:26, nombre:'Combo-comida', precio:280, antes:350, cat:'alimentacion', rating:4.8, tag:'Combo', img:'img/combo-comida.jpg', seed:'combo-comida' },
+  { id:27, nombre:'Combo-confituras', precio:280, antes:350, cat:'alimentacion', rating:4.8, tag:'Combo', img:'img/combo-confituras.jpg', seed:'combo-confituras' },
+  { id:28, nombre:'Combo-comida#2', precio:160, antes:null, cat:'alimentacion', rating:4.9, tag:null, img:'img/combo-comida-2.jpg', seed:'Combo-comida-2' },
+  { id:29, nombre:'Super-Combo', precio:950, antes:1150, cat:'alimentacion', rating:4.9, tag:null, img:'img/super-combo.jpg', seed:'Super-Combo' }
 ];
 
+let productos = PRODUCTOS_RESPALDO.slice();
+
 /* =========================================================
-   UTILIDADES
+   UTILIDADES DE SEGURIDAD
    ========================================================= */
+function escaparHTML(valor) {
+  return String(valor == null ? '' : valor)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function sanitizarRutaImagen(ruta) {
+  const s = String(ruta || '');
+  if (/^img\/[a-zA-Z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(s)) return s;
+  return '';
+}
+
+function validarTexto(valor, min, max) {
+  const s = String(valor == null ? '' : valor)
+    .replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (s.length < min || s.length > max) return null;
+  if (/[<>`\\{}]/.test(s)) return null;
+  return s;
+}
+
+function validarTelefono(valor) {
+  const s = String(valor || '').trim();
+  if (!/^[0-9+()\-\s]{7,25}$/.test(s)) return null;
+  const digitos = s.replace(/\D/g, '');
+  if (digitos.length < 7 || digitos.length > 15) return null;
+  return s;
+}
+
+function validarEmail(valor) {
+  const s = String(valor || '').trim().toLowerCase();
+  if (s.length > 120) return null;
+  if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(s)) return null;
+  return s;
+}
+
 const fmtUYU = new Intl.NumberFormat('es-UY', {
   style:'currency', currency:'UYU', maximumFractionDigits:0
 });
-const dinero = n => fmtUYU.format(n);
+const dinero = n => fmtUYU.format(Number(n) || 0);
+const normalizar = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 
-const normalizar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-
-const $grid     = document.getElementById('grid');
+const $grid = document.getElementById('grid');
 const $contador = document.getElementById('contador');
 const $buscador = document.getElementById('buscador');
-const $chips    = document.getElementById('chips');
-const $badge    = document.getElementById('cartBadge');
-const $toast    = document.getElementById('toast');
+const $chips = document.getElementById('chips');
+const $badge = document.getElementById('cartBadge');
+const $toast = document.getElementById('toast');
 
-const etiquetaCat = {
-  alimentacion: 'Alimentación',
-  aseo: 'Aseo',
-  salud: 'Salud'
-};
+const etiquetaCat = { alimentacion:'Alimentación', aseo:'Aseo', salud:'Salud' };
 
 let categoriaActiva = 'todo';
 let termino = '';
 let carrito = [];
+let modalAbiertoEn = 0;
+let ultimoEnvio = 0;
 
 /* =========================================================
-   RENDERIZADO DE PRODUCTOS
+   CARGA DE PRODUCTOS DESDE LA API
    ========================================================= */
-function crearTarjeta(p){
+async function cargarProductos() {
+  try {
+    const r = await fetch(API_BASE + '/api/productos', {cache:'no-store', credentials:'omit'});
+    if (!r.ok) return;
+    const data = await r.json();
+    if (data && Array.isArray(data.productos) && data.productos.length) {
+      productos = data.productos.map(p => ({
+        id: Number(p.id), nombre: String(p.nombre), precio: Number(p.precio),
+        antes: p.antes == null ? null : Number(p.antes),
+        cat: String(p.cat), rating: Number(p.rating), tag: p.tag || null,
+        img: String(p.img), seed: String(p.seed)
+      }));
+      carrito = carrito.map(i => {
+        const p = productos.find(x => x.id === i.id);
+        return p ? {id: p.id, cantidad: Math.min(99, Math.max(1, i.cantidad))} : null;
+      }).filter(Boolean);
+      actualizarBadge();
+      render();
+    }
+  } catch (e) {}
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function crearTarjeta(p) {
   const art = document.createElement('article');
   art.className = 'card';
 
   const descuento = p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0;
-  const etiqueta  = p.tag || (descuento ? `-${descuento}%` : '');
-  const fallback  = `https://picsum.photos/seed/${p.seed}/500/500`;
+  const etiqueta = p.tag || (descuento ? '-' + descuento + '%' : '');
+  const fallback = 'https://picsum.photos/seed/' + encodeURIComponent(p.seed) + '/500/500';
+  const imgSegura = sanitizarRutaImagen(p.img) || fallback;
+  const nombreSeguro = escaparHTML(p.nombre);
+  const etiquetaSegura = escaparHTML(etiqueta);
+  const catSegura = escaparHTML(etiquetaCat[p.cat] || '');
 
-  art.innerHTML = `
-    <div class="card__media">
-      <img src="${p.img}" alt="${p.nombre}" loading="lazy" decoding="async" width="500" height="500"
-           onerror="this.onerror=null;this.src='${fallback}'">
-      ${etiqueta ? `<span class="card__tag">${etiqueta}</span>` : ''}
-      <span class="card__cat" data-cat="${p.cat}">${etiquetaCat[p.cat]}</span>
-    </div>
-    <div class="card__body">
-      <h3 class="card__title">${p.nombre}</h3>
-      <div class="card__price">
-        <strong>${dinero(p.precio)}</strong>
-        ${p.antes ? `<s>${dinero(p.antes)}</s>` : ''}
-      </div>
-      <div class="card__foot">
-        <span class="rating">★ <b>${p.rating}</b></span>
-        <button class="add" type="button" aria-label="Agregar ${p.nombre} al carrito">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  `;
+  art.innerHTML =
+    '<div class="card__media">' +
+      '<img src="' + escaparHTML(imgSegura) + '" alt="' + nombreSeguro + '" loading="lazy" decoding="async" width="500" height="500">' +
+      (etiquetaSegura ? '<span class="card__tag">' + etiquetaSegura + '</span>' : '') +
+      '<span class="card__cat" data-cat="' + escaparHTML(p.cat) + '">' + catSegura + '</span>' +
+    '</div>' +
+    '<div class="card__body">' +
+      '<h3 class="card__title">' + nombreSeguro + '</h3>' +
+      '<div class="card__price"><strong>' + dinero(p.precio) + '</strong>' +
+        (p.antes ? '<s>' + dinero(p.antes) + '</s>' : '') +
+      '</div>' +
+      '<div class="card__foot">' +
+        '<span class="rating">★ <b>' + escaparHTML(p.rating) + '</b></span>' +
+        '<button class="add" type="button" aria-label="Agregar ' + nombreSeguro + ' al carrito">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
+        '</button>' +
+      '</div>' +
+    '</div>';
+
+  const imgEl = art.querySelector('img');
+  imgEl.addEventListener('error', function handler() {
+    this.removeEventListener('error', handler);
+    this.src = fallback;
+  }, {once:true});
 
   art.querySelector('.add').addEventListener('click', () => agregarAlCarrito(p));
   return art;
 }
 
-function render(){
-  const t = normalizar(termino.trim());
-
-  const lista = PRODUCTOS.filter(p => {
-    const okCat = categoriaActiva === 'todo' || p.cat === categoriaActiva;
+function render() {
+  const t = normalizar(termino.trim()).slice(0, 60);
+  const lista = productos.filter(p => {
+    const okCat = categoriaActiva === 'todo' ||
+      (categoriaActiva === 'combos'
+        ? (p.tag === 'Combo' || p.tag === '⭐ Popular')
+        : p.cat === categoriaActiva);
     const okTxt = !t || normalizar(p.nombre).includes(t);
     return okCat && okTxt;
   });
 
   $grid.replaceChildren();
 
-  if (!lista.length){
-    $grid.innerHTML = `
-      <div class="empty">
-        <div style="font-size:38px">🔍</div>
-        <p>No encontramos productos con esos filtros.<br>Prueba con otra palabra.</p>
-      </div>`;
+  if (!lista.length) {
+    $grid.innerHTML = '<div class="empty"><div style="font-size:38px">🔍</div>' +
+      '<p>No encontramos productos con esos filtros.<br>Prueba con otra palabra.</p></div>';
   } else {
     const frag = document.createDocumentFragment();
     lista.forEach((p, i) => {
       const card = crearTarjeta(p);
-      card.style.animationDelay = `${Math.min(i * 40, 300)}ms`;
+      card.style.animationDelay = Math.min(i * 40, 300) + 'ms';
       frag.appendChild(card);
     });
     $grid.appendChild(frag);
   }
-
-  $contador.textContent = `${lista.length} producto${lista.length === 1 ? '' : 's'}`;
+  $contador.textContent = lista.length + ' producto' + (lista.length === 1 ? '' : 's');
 }
 
 /* =========================================================
    CARRITO
    ========================================================= */
-function agregarAlCarrito(producto){
-  const existente = carrito.find(i => i.id === producto.id);
-  if (existente){
-    existente.cantidad++;
-  } else {
-    carrito.push({ ...producto, cantidad: 1 });
-  }
+function agregarAlCarrito(producto) {
+  const canon = productos.find(p => p.id === Number(producto && producto.id));
+  if (!canon) return;
+  const existente = carrito.find(i => i.id === canon.id);
+  if (existente) existente.cantidad = Math.min(existente.cantidad + 1, 99);
+  else carrito.push({id: canon.id, cantidad: 1});
   actualizarBadge();
   if (navigator.vibrate) navigator.vibrate(12);
-  mostrarToast(`✓ ${producto.nombre.slice(0,24)}${producto.nombre.length>24?'…':''} agregado`);
+  const corto = canon.nombre.slice(0, 24) + (canon.nombre.length > 24 ? '…' : '');
+  mostrarToast('✓ ' + corto + ' agregado');
 }
 
-function actualizarBadge(){
-  const total = carrito.reduce((s,i) => s + i.cantidad, 0);
+function obtenerItemCanonico(item) {
+  const p = productos.find(x => x.id === Number(item && item.id));
+  if (!p) return null;
+  const cantidad = Math.max(1, Math.min(99, parseInt(item.cantidad, 10) || 0));
+  return Object.assign({}, p, {cantidad});
+}
+
+function actualizarBadge() {
+  const total = carrito.reduce((s, i) => s + i.cantidad, 0);
   $badge.textContent = total;
   $badge.classList.add('bump');
   setTimeout(() => $badge.classList.remove('bump'), 200);
@@ -797,85 +868,77 @@ function actualizarBadge(){
    TOAST
    ========================================================= */
 let toastTimer;
-function mostrarToast(msg){
+function mostrarToast(msg) {
   $toast.textContent = msg;
   $toast.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $toast.classList.remove('show'), 1900);
+  toastTimer = setTimeout(() => $toast.classList.remove('show'), 2400);
 }
 
 /* =========================================================
-   MODAL DE PEDIDO
+   MODAL
    ========================================================= */
-const $modal   = document.getElementById('modalPedido');
+const $modal = document.getElementById('modalPedido');
 const $resumen = document.getElementById('resumenPedido');
-const $total   = document.getElementById('modalTotal');
+const $total = document.getElementById('modalTotal');
 
-function renderResumen(){
-  const suma = carrito.reduce((s,i) => s + i.precio * i.cantidad, 0);
+function renderResumen() {
+  const items = carrito.map(obtenerItemCanonico).filter(Boolean);
+  const suma = items.reduce((s, i) => s + i.precio * i.cantidad, 0);
 
-  $resumen.innerHTML = carrito.map(i => `
-    <div class="resumen__item">
-      <div class="resumen__info">
-        <span class="resumen__name">${i.nombre}</span>
-        <span class="resumen__qty">
-          <button data-action="menos" data-id="${i.id}" aria-label="Quitar uno">−</button>
-          <span>${i.cantidad}</span>
-          <button data-action="mas" data-id="${i.id}" aria-label="Agregar uno">+</button>
-        </span>
-      </div>
-      <div class="resumen__right">
-        <strong>${dinero(i.precio * i.cantidad)}</strong>
-        <button data-action="eliminar" data-id="${i.id}" class="resumen__del" aria-label="Eliminar">✕</button>
-      </div>
-    </div>
-  `).join('');
+  $resumen.innerHTML = items.map(i =>
+    '<div class="resumen__item">' +
+      '<div class="resumen__info">' +
+        '<span class="resumen__name">' + escaparHTML(i.nombre) + '</span>' +
+        '<span class="resumen__qty">' +
+          '<button data-action="menos" data-id="' + i.id + '" aria-label="Quitar uno">−</button>' +
+          '<span>' + i.cantidad + '</span>' +
+          '<button data-action="mas" data-id="' + i.id + '" aria-label="Agregar uno">+</button>' +
+        '</span>' +
+      '</div>' +
+      '<div class="resumen__right">' +
+        '<strong>' + dinero(i.precio * i.cantidad) + '</strong>' +
+        '<button data-action="eliminar" data-id="' + i.id + '" class="resumen__del" aria-label="Eliminar">✕</button>' +
+      '</div>' +
+    '</div>'
+  ).join('');
 
   $total.textContent = dinero(suma);
 }
 
-function abrirModal(){
-  if (!carrito.length){
-    mostrarToast('Tu carrito está vacío');
-    return;
-  }
+function abrirModal() {
+  if (!carrito.length) { mostrarToast('Tu carrito está vacío'); return; }
   renderResumen();
   $modal.classList.add('is-open');
-  $modal.setAttribute('aria-hidden','false');
+  $modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('modal-open');
+  modalAbiertoEn = Date.now();
 }
 
-function cerrarModal(){
+function cerrarModal() {
   $modal.classList.remove('is-open');
-  $modal.setAttribute('aria-hidden','true');
+  $modal.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('modal-open');
 }
 
 $resumen.addEventListener('click', e => {
   const btn = e.target.closest('button[data-action]');
   if (!btn) return;
-
-  const id     = +btn.dataset.id;
+  const id = Number(btn.dataset.id);
   const action = btn.dataset.action;
-  const item   = carrito.find(i => i.id === id);
+  const item = carrito.find(i => i.id === id);
   if (!item) return;
 
-  if (action === 'mas'){
-    item.cantidad++;
-  } else if (action === 'menos'){
+  if (action === 'mas') item.cantidad = Math.min(item.cantidad + 1, 99);
+  else if (action === 'menos') {
     item.cantidad--;
     if (item.cantidad <= 0) carrito = carrito.filter(i => i.id !== id);
-  } else if (action === 'eliminar'){
+  } else if (action === 'eliminar') {
     carrito = carrito.filter(i => i.id !== id);
   }
 
   actualizarBadge();
-
-  if (carrito.length === 0){
-    cerrarModal();
-    mostrarToast('Carrito vacío');
-    return;
-  }
+  if (!carrito.length) { cerrarModal(); mostrarToast('Carrito vacío'); return; }
   renderResumen();
 });
 
@@ -886,74 +949,107 @@ $modal.addEventListener('click', e => {
 document.getElementById('cartBtn').addEventListener('click', abrirModal);
 
 /* =========================================================
-   ENVÍO POR WHATSAPP
+   ENVÍO DEL PEDIDO A LA API
    ========================================================= */
-document.getElementById('btnWhatsApp').addEventListener('click', () => {
-  const campos = ['destNombre','destMunicipio','destDireccion','destTel','cliNombre','cliTel','cliEmail'];
-  const v = {};
+document.getElementById('btnWhatsApp').addEventListener('click', async () => {
+  const ahora = Date.now();
 
-  for (const id of campos){
-    const el = document.getElementById(id);
-    const val = el.value.trim();
-    if (!val){
-      el.focus();
-      mostrarToast('Completa todos los campos');
+  const hp = document.getElementById('hpWeb');
+  if (hp && hp.value.trim() !== '') { mostrarToast('No se pudo procesar el pedido'); return; }
+  if (ahora - modalAbiertoEn < 1200) { mostrarToast('Revisa los datos antes de enviar'); return; }
+  if (ahora - ultimoEnvio < 8000) { mostrarToast('Espera unos segundos antes de reenviar'); return; }
+
+  const destNombre = validarTexto(document.getElementById('destNombre').value, 2, 80);
+  const destMunicipio = document.getElementById('destMunicipio').value.trim();
+  const destDireccion = validarTexto(document.getElementById('destDireccion').value, 4, 140);
+  const destTel = validarTelefono(document.getElementById('destTel').value);
+  const cliNombre = validarTexto(document.getElementById('cliNombre').value, 2, 80);
+  const cliTel = validarTelefono(document.getElementById('cliTel').value);
+  const cliEmail = validarEmail(document.getElementById('cliEmail').value);
+  const pagoSel = document.querySelector('input[name="pago"]:checked');
+  const pago = pagoSel ? pagoSel.value : '';
+
+  if (!destNombre) { document.getElementById('destNombre').focus(); mostrarToast('Nombre del destinatario inválido'); return; }
+  if (!['Contramaestre','Baire'].includes(destMunicipio)) { document.getElementById('destMunicipio').focus(); mostrarToast('Municipio inválido'); return; }
+  if (!destDireccion) { document.getElementById('destDireccion').focus(); mostrarToast('Dirección inválida'); return; }
+  if (!destTel) { document.getElementById('destTel').focus(); mostrarToast('Teléfono en Cuba inválido'); return; }
+  if (!cliNombre) { document.getElementById('cliNombre').focus(); mostrarToast('Tu nombre es inválido'); return; }
+  if (!cliTel) { document.getElementById('cliTel').focus(); mostrarToast('Tu teléfono es inválido'); return; }
+  if (!cliEmail) { document.getElementById('cliEmail').focus(); mostrarToast('Revisa el email'); return; }
+  if (!['Mercado Pago','RedPagos','Abitab','Transferencia bancaria','Tarjeta internacional'].includes(pago)) {
+    mostrarToast('Forma de pago inválida'); return;
+  }
+
+  const items = carrito.map(obtenerItemCanonico).filter(Boolean);
+  if (!items.length) { mostrarToast('Carrito vacío'); return; }
+
+  const payload = {
+    destNombre, destMunicipio, destDireccion, destTel,
+    cliNombre, cliTel, cliEmail, pago,
+    items: items.map(i => ({id: i.id, cantidad: i.cantidad}))
+  };
+
+  const btn = document.getElementById('btnWhatsApp');
+  btn.disabled = true;
+  try {
+    const resp = await fetch(API_BASE + '/api/pedidos', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload),
+      credentials: 'omit'
+    });
+    let data = null;
+    try { data = await resp.json(); } catch (e) {}
+
+    if (!resp.ok || !data || !data.ok) {
+      mostrarToast((data && data.error) ? data.error : 'No se pudo registrar el pedido. Intenta de nuevo.');
       return;
     }
-    v[id] = val;
+
+    const codigo = String(data.codigo || '');
+    const totalFinal = Number(data.total) || items.reduce((s, i) => s + i.precio * i.cantidad, 0);
+
+    const lineas = items.map(i =>
+      '• ' + i.cantidad + '× ' + i.nombre + ' — ' + dinero(i.precio * i.cantidad)
+    ).join('\n');
+
+    const mensaje =
+'🛒 *NUEVO PEDIDO — Contramaestre Express*\n\n' +
+'*Código:* ' + codigo + '\n\n' +
+'*Productos:*\n' + lineas + '\n\n' +
+'*Total:* ' + dinero(totalFinal) + '\n' +
+'*Pago:* ' + pago + '\n\n' +
+'📍 *Destinatario (Cuba)*\n' +
+'• Nombre: ' + destNombre + '\n' +
+'• Municipio: ' + destMunicipio + '\n' +
+'• Dirección: ' + destDireccion + '\n' +
+'• Teléfono: ' + destTel + '\n\n' +
+'🇺🇾 *Cliente (Uruguay)*\n' +
+'• Nombre: ' + cliNombre + '\n' +
+'• Teléfono: ' + cliTel + '\n' +
+'• Email: ' + cliEmail + '\n\n' +
+'🚚 Entrega en 24 h (Contramaestre y Baire)';
+
+    const url = 'https://wa.me/' + WA_NUMERO + '?text=' + encodeURIComponent(mensaje);
+    ultimoEnvio = ahora;
+    carrito = [];
+    actualizarBadge();
+    cerrarModal();
+    mostrarToast('Pedido registrado: ' + codigo);
+    setTimeout(() => { window.location.href = url; }, 200);
+  } catch (e) {
+    mostrarToast('Sin conexión con el servidor. Intenta de nuevo.');
+  } finally {
+    btn.disabled = false;
   }
-
-  const email = v.cliEmail;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-    document.getElementById('cliEmail').focus();
-    mostrarToast('Revisa el email');
-    return;
-  }
-
-  const pago = document.querySelector('input[name="pago"]:checked').value;
-  const suma = carrito.reduce((s,i) => s + i.precio * i.cantidad, 0);
-
-  const lineas = carrito.map(i =>
-    `• ${i.cantidad}× ${i.nombre} — ${dinero(i.precio * i.cantidad)}`
-  ).join('\n');
-
-  const mensaje =
-`🛒 *NUEVO PEDIDO — Contramaestre Express*
-
-*Productos:*
-${lineas}
-
-*Total:* ${dinero(suma)}
-*Pago:* ${pago}
-
-📍 *Destinatario (Cuba)*
-• Nombre: ${v.destNombre}
-• Municipio: ${v.destMunicipio}
-• Dirección: ${v.destDireccion}
-• Teléfono: ${v.destTel}
-
-🇺🇾 *Cliente (Uruguay)*
-• Nombre: ${v.cliNombre}
-• Teléfono: ${v.cliTel}
-• Email: ${v.cliEmail}
-
-🚚 Entrega en 24 h (Contramaestre y Baire)`;
-
-  const url = `https://wa.me/${WA_NUMERO}?text=${encodeURIComponent(mensaje)}`;
-  window.open(url, '_blank');
-
-  carrito = [];
-  actualizarBadge();
-  cerrarModal();
-  mostrarToast('Pedido enviado a WhatsApp');
 });
 
 /* =========================================================
-   EVENTOS DE UI
+   UI
    ========================================================= */
 let debounceId;
 $buscador.addEventListener('input', e => {
-  termino = e.target.value;
+  termino = String(e.target.value || '').slice(0, 60);
   clearTimeout(debounceId);
   debounceId = setTimeout(render, 130);
 });
@@ -961,12 +1057,12 @@ $buscador.addEventListener('input', e => {
 $chips.addEventListener('click', e => {
   const chip = e.target.closest('.chip');
   if (!chip) return;
-
+  const cat = chip.dataset.cat;
+  if (!['todo','alimentacion','aseo','combos'].includes(cat)) return;
   $chips.querySelectorAll('.chip').forEach(c => c.classList.remove('is-active'));
   chip.classList.add('is-active');
-  categoriaActiva = chip.dataset.cat;
-
-  chip.scrollIntoView({ behavior:'smooth', block:'nearest', inline:'center' });
+  categoriaActiva = cat;
+  chip.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
   render();
 });
 
@@ -982,13 +1078,12 @@ document.querySelectorAll('.tab').forEach(tab => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && $modal.classList.contains('is-open')) cerrarModal();
+  if (e.key === 'Escape' && $modal.classList.is-open) cerrarModal();
 });
 
-/* =========================================================
-   ARRANQUE
-   ========================================================= */
+/* Arranque */
 render();
+cargarProductos();
 </script>
 </body>
 </html>
